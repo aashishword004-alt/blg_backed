@@ -1,8 +1,7 @@
-import dotenv from "dotenv"
-dotenv.config()
+
 import User from "../models/users.js";
 import argon2 from "argon2";
-import { jwt } from "jsonwebtoken";
+
 
 export const register = async (req, res) => {
 
@@ -61,34 +60,25 @@ export const login = async (req, res) => {
         if (!email || !password) {
             return res.status(400).json([{'error' : 'yes'},{'success' : 'no'},{'message' : 'input is mising'}]);
         }
-        const [user] = await User.findOne({ email });
+        const user = await User.findOne({ email });
 
         if (!user) {
             return res.status(404).json([{'error' : 'yes'},{'success' : 'no'},{'message' : 'user not found'}]);
         }
-        const hash = user.password;
-        const isMatch = await argon2.verify(hash,password);
+        
+        const isMatch = await argon2.verify(user.password,password);
 
         if (!isMatch) {
             return res.status(401).json([{'error' : 'yes'},{'success' : 'no'},{'message' : 'login attempt faild'}]);
         }
-        const token = jwt.sign(
-            {
-                id: user._id,
-                role: user.role
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: "1d"
-            }
-        );
-        res.status(200).json([
+    
+    return   res.status(200).json([
             {'error' : 'no'},
             {'succsess' : 'yes'},
-            {'message' : 'login successfully'},{'token' : token},{'id' : user.id}]);
+            {'message' : 'login successfully'},{'id' : user.id}]);
 
     } catch (error) {
-
+        console.log(error)
         res.status(500).json({
             success: false,
             message: error.message

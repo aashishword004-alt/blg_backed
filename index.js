@@ -1,11 +1,11 @@
-import express from "express";
 import dotenv from "dotenv";
+dotenv.config();
+import express from "express";
 import bodyParser from "body-parser";
 import connectDB from "./database/db.js"
 import userRoutes from "./routes/usersroute.js";
 
 
-dotenv.config();
 
 const app = express();
 app.use(bodyParser.json());
