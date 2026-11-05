@@ -1,6 +1,7 @@
 /apis
 /database
 /routes
-/node_modules
 .env
 /models
+/node_modules
+/services
