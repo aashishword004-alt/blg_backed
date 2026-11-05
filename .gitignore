@@ -2,3 +2,5 @@
 /database
 /routes
 /node_modules
+.env
+/models
