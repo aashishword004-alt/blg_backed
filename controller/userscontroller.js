@@ -1,6 +1,9 @@
+
 import jwt from 'jsonwebtoken';
 import User from "../models/users.js";
 import argon2 from "argon2";
+import crypto from 'crypto';
+import sendMail from '../services/mail.js';
 
 export const register = async (req, res) => {
 
@@ -158,8 +161,22 @@ export const forgot_password = async (req, res) => {
         let {email} = req.body;
         if(!email)
         {
-            return res.status(409).json()
+            return res.status(400).json([{'error' : 'yes'},{'success' : 'no'},{'message' : 'input is missing'}]);
+
         }
+        const user = await User.findOne({email});
+        if(!user)
+        {
+            return res.status([{'error' : 'yes'},{'success' : 'no'},{'message' : 'user not found'}]);
+
+        }
+        
+        const otp = crypto.randomInt(100000, 1000000).toString();
+        const hash = await argon2.hash(otp);
+        user.password = hash;
+        await user.save();
+        await sendMail(email,'Password_reset',otp)
+        return res.status(200).json([{'error' : 'no'},{'success' : 'yes'},{'message' : 'password sent in mail'}]);
 
     }
     catch(error)
