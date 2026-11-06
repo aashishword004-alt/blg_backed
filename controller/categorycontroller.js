@@ -51,3 +51,25 @@ export const createCategory = async (req, res) => {
 
     }
 };
+
+export const listcategory = async (req, res) => {
+    try {
+
+        const result = await Category.find().sort({ createdAt: -1 });
+
+        return res.status(200).json([
+            { error: "no" },
+            { success: "yes" },
+            { total: result.length },
+            { data: result }
+        ]);
+
+    } catch (error) {
+
+        return res.status(500).json([
+            { error: "yes" },
+            { success: "no" },
+            { message: error.message }
+        ]);
+    }
+};
