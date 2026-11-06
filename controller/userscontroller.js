@@ -1,7 +1,6 @@
-
+import jwt from 'jsonwebtoken';
 import User from "../models/users.js";
 import argon2 from "argon2";
-
 
 export const register = async (req, res) => {
 
@@ -52,30 +51,33 @@ export const register = async (req, res) => {
 };
 
 export const login = async (req, res) => {
-
     try {
-
         const { email, password } = req.body;
 
         if (!email || !password) {
-            return res.status(400).json([{'error' : 'yes'},{'success' : 'no'},{'message' : 'input is mising'}]);
+            return res.status(400).json([{ 'error': 'yes' }, { 'success': 'no' }, { 'message': 'input is mising' }]);
         }
         const user = await User.findOne({ email });
 
         if (!user) {
-            return res.status(404).json([{'error' : 'yes'},{'success' : 'no'},{'message' : 'user not found'}]);
+            return res.status(404).json([{ 'error': 'yes' }, { 'success': 'no' }, { 'message': 'user not found' }]);
         }
-        
-        const isMatch = await argon2.verify(user.password,password);
+
+        const isMatch = await argon2.verify(user.password, password);
 
         if (!isMatch) {
-            return res.status(401).json([{'error' : 'yes'},{'success' : 'no'},{'message' : 'login attempt faild'}]);
+            return res.status(401).json([{ 'error': 'yes' }, { 'success': 'no' }, { 'message': 'login attempt faild' }]);
         }
-    
-    return   res.status(200).json([
-            {'error' : 'no'},
-            {'succsess' : 'yes'},
-            {'message' : 'login successfully'},{'id' : user.id}]);
+        const token = jwt.sign({
+            id: user._id,
+            role: user._role
+        }, process.env.JWT_SECRET, {
+            expiresIn: "1d"
+        });
+        return res.status(200).json([
+            { 'error': 'no' },
+            { 'succsess': 'yes' },
+            { 'message': 'login successfully' }, {"token" : token},{ 'id': user.id }]);
 
     } catch (error) {
         console.log(error)
@@ -87,3 +89,5 @@ export const login = async (req, res) => {
     }
 
 };
+
+export const change_password = async () => { }
