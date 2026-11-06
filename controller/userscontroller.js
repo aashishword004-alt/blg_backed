@@ -77,7 +77,7 @@ export const login = async (req, res) => {
         return res.status(200).json([
             { 'error': 'no' },
             { 'succsess': 'yes' },
-            { 'message': 'login successfully' }, {"token" : token},{ 'id': user.id }]);
+            { 'message': 'login successfully' }, { "token": token }, { 'id': user.id }]);
 
     } catch (error) {
         console.log(error)
@@ -90,4 +90,82 @@ export const login = async (req, res) => {
 
 };
 
-export const change_password = async () => { }
+export const change_password = async (req, res) => {
+    try {
+        const { oldpassword, newpassword, confirmpassword } = req.body;
+
+        if (!oldpassword || !newpassword || !confirmpassword) {
+            return res.status(400).json([
+                { error: "yes" },
+                { success: "no" },
+                { message: "All fields are required" }
+            ]);
+        }
+
+        if (newpassword !== confirmpassword) {
+            return res.status(400).json([
+                { error: "yes" },
+                { success: "no" },
+                { message: "New password and confirm password do not match" }
+            ]);
+        }
+
+
+        const user = await User.findById(req.user.id);
+
+        if (!user) {
+            return res.status(404).json([
+                { error: "yes" },
+                { success: "no" },
+                { message: "User not found" }
+            ]);
+        }
+        const isMatch = await argon2.verify(
+            user.password,
+            oldpassword
+        );
+      
+
+        if (!isMatch) {
+            return res.status(401).json([
+                { error: "yes" },
+                { success: "no" },
+                { message: "Current password is incorrect" }
+            ]);
+        }
+        const hashPassword = await argon2.hash(newpassword);
+
+        user.password = hashPassword;
+        await user.save();
+
+        return res.status(200).json([
+            { error: "no" },
+            { success: "yes" },
+            { message: "Password changed successfully" }
+        ]);
+
+    } catch (error) {
+        return res.status(500).json([
+            { error: "yes" },
+            { success: "no" },
+            { message: error.message }
+        ]);
+    }
+};
+
+export const forgot_password = async (req, res) => {
+    try{
+        let {email} = req.body;
+        if(!email)
+        {
+            return res.status(409).json()
+        }
+
+    }
+    catch(error)
+    {
+       res.status(500).json('')
+    }
+
+
+}
