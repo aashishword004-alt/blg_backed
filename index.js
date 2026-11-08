@@ -2,23 +2,24 @@ import dotenv from 'dotenv';
 dotenv.config();
 import express from "express";
 import bodyParser from "body-parser";
+import cors from 'cors'
 import connectDB from "./database/db.js"
 import userRoutes from "./routes/usersroute.js";
 import categoryRoutes from "./routes/categoryroute.js"
+import postrouter from "./routes/postrouter.js"
 
 
 const app = express();
 
-
+app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({extended:true}));
 connectDB();
 
 app.use("/api/users", userRoutes);
 app.use("/api/category",categoryRoutes);
-
+app.use("/api/create",postrouter);
 
 const PORT = 5000;
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+    console.log(`Server running on port ${PORT}`);});
