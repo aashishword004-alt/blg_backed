@@ -7,7 +7,7 @@ import connectDB from "./database/db.js"
 import userRoutes from "./routes/usersroute.js";
 import categoryRoutes from "./routes/categoryroute.js"
 import postrouter from "./routes/postrouter.js"
-
+import commentroutes  from './routes/commentroute.js'
 
 const app = express();
 
@@ -19,7 +19,7 @@ connectDB();
 app.use("/api/users", userRoutes);
 app.use("/api/category",categoryRoutes);
 app.use("/api/post",postrouter);
-
+app.use("/api/comment" , commentroutes)
 const PORT = 5000;
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);});

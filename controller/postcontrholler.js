@@ -333,3 +333,31 @@ export const deletePost = async (req, res) => {
         ]);
     }
 };
+
+export const getMyPosts = async (req, res) => {
+    try {
+        const authorId = req.user.id;
+
+        const result = await Post.find({
+            authorId: authorId
+        })
+        .populate("categoryId", "name slug")
+        .populate("authorId", "name email")
+
+          
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "My blogs fetched successfully" },
+            { "data": result }
+        ]);
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+    }
+};
