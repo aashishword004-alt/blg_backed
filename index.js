@@ -18,7 +18,7 @@ connectDB();
 
 app.use("/api/users", userRoutes);
 app.use("/api/category",categoryRoutes);
-app.use("/api/create",postrouter);
+app.use("/api/post",postrouter);
 
 const PORT = 5000;
 app.listen(PORT, () => {
