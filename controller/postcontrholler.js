@@ -1,9 +1,9 @@
 import Category from "../models/category.js";
 import Post from "../models/post.js";
 import mongoose from "mongoose";
+import { removeFile } from "../services/postupload.js";
 
-
-export const createPost =  async (req, res) => {
+export const createPost = async (req, res) => {
     try {
         const { title, excerpt, content, categoryId, authorId, status } = req.body;
 
@@ -24,7 +24,7 @@ export const createPost =  async (req, res) => {
                 { "message": "Invalid category ID" }
             ]);
         }
-          if (!mongoose.isValidObjectId(authorId)) {
+        if (!mongoose.isValidObjectId(authorId)) {
             return res.status(400).json([
                 { "error": "yes" },
                 { "success": "no" },
@@ -133,8 +133,8 @@ export const getPostBySlug = async (req, res) => {
         const result = await Post.findOne({
             slug: slug,
         })
-        .populate("categoryId", "name slug")
-        .populate("authorId", "name email");
+            .populate("categoryId", "name slug")
+            .populate("authorId", "name email");
 
         if (!result) {
             return res.status(404).json([
@@ -246,6 +246,7 @@ export const updatePost = async (req, res) => {
 
         // Update cover image if uploaded
         if (req.file) {
+            removeFile(post.coverImage);
             updatedData.coverImage = req.file.filename;
         }
 
@@ -262,7 +263,7 @@ export const updatePost = async (req, res) => {
             id,
             { $set: updatedData },
             {
-                returnDocument : 'after',
+                returnDocument: 'after',
                 runValidators: true
             }
         );
@@ -272,6 +273,56 @@ export const updatePost = async (req, res) => {
             { "success": "yes" },
             { "message": "Blog updated successfully" },
             { "data": result }
+        ]);
+
+    } catch (error) {
+
+        if (req.file) {
+            removeFile(req.file.filename);
+        }
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+    }
+};
+
+export const deletePost = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "Invalid post ID" }
+            ]);
+        }
+
+        // 1. Find post
+        const post = await Post.findById(id);
+
+        if (!post) {
+            return res.status(404).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "Post not found" }
+            ]);
+        }
+
+        // 2. Delete post from MongoDB
+        await Post.findByIdAndDelete(id);
+
+        // 3. Delete cover image from uploads folder
+        if (post.coverImage) {
+            removeFile(post.coverImage);
+        }
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "Post deleted successfully" }
         ]);
 
     } catch (error) {
