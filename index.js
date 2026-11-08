@@ -8,7 +8,7 @@ import userRoutes from "./routes/usersroute.js";
 import categoryRoutes from "./routes/categoryroute.js"
 import postrouter from "./routes/postrouter.js"
 import commentroutes  from './routes/commentroute.js'
-
+import likerouters from './routes/likerouter.js'
 const app = express();
 
 app.use(cors());
@@ -20,6 +20,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/category",categoryRoutes);
 app.use("/api/post",postrouter);
 app.use("/api/comment" , commentroutes)
+app.use('/api/like/',likerouters)
+
 const PORT = 5000;
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);});
