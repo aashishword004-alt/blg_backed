@@ -10,6 +10,7 @@ import postrouter from "./routes/postrouter.js"
 import commentroutes  from './routes/commentroute.js'
 import likerouters from './routes/likerouter.js'
 import adminroutes from './routes/adminroute.js'
+import savepostroutes from './routes/savepostroute.js'
 const app = express();
 
 app.use(cors());
@@ -23,6 +24,8 @@ app.use("/api/post",postrouter);
 app.use("/api/comment" , commentroutes);
 app.use('/api/like',likerouters);
 app.use('/api/user',adminroutes);
+app.use('/api',savepostroutes);
+
 
 const PORT = 5000;
 app.listen(PORT, () => {
