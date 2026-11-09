@@ -73,3 +73,88 @@ export const addLike = async (req, res) => {
         ]);
     }
 };
+
+export const removeLike = async (req, res) => {
+    try {
+        const { postId } = req.params;
+
+        // Validate Post ID
+        if (!mongoose.isValidObjectId(postId)) {
+            return res.status(400).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "Invalid Post ID" }
+            ]);
+        }
+
+        // Find and delete the user's like
+        const result = await Like.findOneAndDelete({
+            postId: postId,
+            userId: req.user.id
+        });
+
+        if (!result) {
+            return res.status(404).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "You have not liked this blog" }
+            ]);
+        }
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "Blog unliked successfully" }
+        ]);
+
+    } catch (error) {
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+    }
+};
+
+export const getLikeCount = async (req, res) => {
+    try {
+        const { postId } = req.params;
+
+        if (!mongoose.isValidObjectId(postId)) {
+            return res.status(400).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "Invalid Post ID" }
+            ]);
+        }
+
+        const post = await Post.findOne({
+            _id: postId,
+            status: "published"
+        });
+
+        if (!post) {
+            return res.status(404).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "Published blog not found" }
+            ]);
+        }
+
+        const count = await Like.countDocuments({ postId });
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "Like count fetched successfully" },
+            { "data": { postId, totalLikes: count } }
+        ]);
+
+    } catch (error) {
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+    }
+};

@@ -9,6 +9,7 @@ import categoryRoutes from "./routes/categoryroute.js"
 import postrouter from "./routes/postrouter.js"
 import commentroutes  from './routes/commentroute.js'
 import likerouters from './routes/likerouter.js'
+import adminroutes from './routes/adminroute.js'
 const app = express();
 
 app.use(cors());
@@ -19,8 +20,9 @@ connectDB();
 app.use("/api/users", userRoutes);
 app.use("/api/category",categoryRoutes);
 app.use("/api/post",postrouter);
-app.use("/api/comment" , commentroutes)
-app.use('/api/like/',likerouters)
+app.use("/api/comment" , commentroutes);
+app.use('/api/like',likerouters);
+app.use('/api/user',adminroutes);
 
 const PORT = 5000;
 app.listen(PORT, () => {
