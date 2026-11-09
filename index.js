@@ -16,6 +16,8 @@ const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({extended:true}));
+import path from "path";
+app.use("/uploads", express.static(path.resolve("uploads")));
 connectDB();
 
 app.use("/api/users", userRoutes);
