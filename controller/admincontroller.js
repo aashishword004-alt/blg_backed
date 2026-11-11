@@ -1,4 +1,38 @@
 import User from "../models/users.js";
+import jwt from "jsonwebtoken";
+
+export const getMe = async (req, res) => {
+    try {
+     let {id} = req.params 
+        const user = await User.findById(id)
+            .select("-password");
+
+        if (!user) {
+            return res.status(404).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "User not found" }
+            ]);
+        }
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "Profile fetched successfully" },
+            { "data": user }
+        ]);
+
+    } catch (error) {
+
+        console.log(error);
+
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": "Unable to fetch profile" }
+        ]);
+    }
+};
 
 
 export const getAllUsers = async (req, res) => {
@@ -128,3 +162,4 @@ export const deleteUser = async (req, res) => {
         ]);
     }
 };
+

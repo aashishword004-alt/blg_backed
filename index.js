@@ -25,7 +25,10 @@ app.use("/api/category",categoryRoutes);
 app.use("/api/post",postrouter);
 app.use("/api/comment" , commentroutes);
 app.use('/api/like',likerouters);
-app.use('/api/user',adminroutes);
+// Admin 
+app.use('/api',adminroutes);
+
+// post Route
 app.use('/api',savepostroutes);
 
 
