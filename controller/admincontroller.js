@@ -1,6 +1,9 @@
 import User from "../models/users.js";
 import jwt from "jsonwebtoken";
 import Post from "../models/post.js";
+import Comment from "../models/comment.js";
+import Like from "../models/like.js";
+
 export const getMe = async (req, res) => {
     try {
      let {id} = req.params 
@@ -182,6 +185,67 @@ export const GetUserPost = async (req, res) => {
 
     } catch (error) {
         console.log(error);
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+    }
+};
+
+
+export const adminDeleteComment = async (req, res) => {
+    try {
+
+        const { id } = req.params;
+
+        const comment = await Comment.findByIdAndDelete(id);
+
+        if (!comment) {
+            return res.status(404).json([
+                { "error": "yes" },
+                { "success": "no" },
+                { "message": "Comment not found" }
+            ]);
+        }
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "Comment deleted successfully" }
+        ]);
+
+    } catch (error) {
+
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+
+    }
+};
+
+
+export const getAllLikes = async (req, res) => {
+    try {
+
+        const likes = await Like.find()
+            .populate("userId", "name email profilePhoto")
+            .populate("postId", "title slug")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "All likes fetched successfully" },
+            { "data": likes }
+        ]);
+
+    } catch (error) {
+
+        console.log("Get All Likes Error:", error);
+
         return res.status(500).json([
             { "error": "yes" },
             { "success": "no" },
