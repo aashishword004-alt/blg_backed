@@ -205,3 +205,29 @@ export const deleteComment = async (req, res) => {
         ]);
     }
 };
+
+export const getAllComments = async (req, res) => {
+    try {
+
+        const comments = await Comment.find()
+            .populate("authorId", "name email profilePhoto")
+            .populate("postId", "title slug")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "All comments fetched successfully" },
+            { "data": comments }
+        ]);
+
+    } catch (error) {
+
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+
+    }
+};

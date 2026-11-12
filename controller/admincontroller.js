@@ -1,6 +1,6 @@
 import User from "../models/users.js";
 import jwt from "jsonwebtoken";
-
+import Post from "../models/post.js";
 export const getMe = async (req, res) => {
     try {
      let {id} = req.params 
@@ -163,3 +163,29 @@ export const deleteUser = async (req, res) => {
     }
 };
 
+
+export const GetUserPost = async (req, res) => {
+    try {
+        const {id} = req.params
+
+        const result = await Post.findById(id)
+        .populate("categoryId", "name slug")
+        .populate("authorId", "name email profilePhoto")
+
+          
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "My blogs fetched successfully" },
+            { "data": result }
+        ]);
+
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+    }
+};

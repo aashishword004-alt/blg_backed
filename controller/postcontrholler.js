@@ -106,9 +106,9 @@ export const createPost = async (req, res) => {
 
 export const getAllPosts = async (req, res) => {
     try {
-        const result = await Post.find({ status: "draft" })
+        const result = await Post.find()
             .populate("categoryId", "name slug")
-            .populate("authorId", "name email")
+            .populate("authorId", "name email profilePhoto")
 
         return res.status(200).json([
             { "error": "no" },
@@ -338,8 +338,8 @@ export const getMyPosts = async (req, res) => {
     try {
         const authorId = req.user.id;
 
-        const result = await Post.find({
-            authorId: authorId
+        const result = await Post.findById({
+            authorId:authorId
         })
         .populate("categoryId", "name slug")
         .populate("authorId", "name email")

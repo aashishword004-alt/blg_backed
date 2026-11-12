@@ -20,11 +20,21 @@ import path from "path";
 app.use("/uploads", express.static(path.resolve("uploads")));
 connectDB();
 
+//users
 app.use("/api/users", userRoutes);
+
+// category
 app.use("/api/category",categoryRoutes);
+
+// post
 app.use("/api/post",postrouter);
+
+// comment
 app.use("/api/comment" , commentroutes);
+
+// like
 app.use('/api/like',likerouters);
+
 // Admin 
 app.use('/api',adminroutes);
 
