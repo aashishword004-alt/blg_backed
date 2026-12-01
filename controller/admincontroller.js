@@ -172,7 +172,7 @@ export const GetUserPost = async (req, res) => {
         const {id} = req.params
 
         const result = await Post.findById(id)
-        .populate("categoryId", "name slug")
+        .populate("title slug")
         .populate("authorId", "name email profilePhoto")
 
           

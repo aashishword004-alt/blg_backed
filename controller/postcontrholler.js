@@ -2,13 +2,16 @@ import Category from "../models/category.js";
 import Post from "../models/post.js";
 import mongoose from "mongoose";
 import { removeFile } from "../services/postupload.js";
+import User from '../models/users.js'
 
 export const createPost = async (req, res) => {
     try {
-        const { title, excerpt, content, categoryId, authorId, status } = req.body;
+        const { title, excerpt, content,categoryname, status } = req.body;
+        const  {authorId} = req.params
 
         // 1. Check required fields
-        if (!title || !excerpt || !content || !categoryId || !authorId) {
+        if (!title || !excerpt || !content || !categoryname || !authorId) {
+            removeFile(req.file.filename)
             return res.status(400).json([
                 { "error": "yes" },
                 { "success": "no" },
@@ -16,33 +19,12 @@ export const createPost = async (req, res) => {
             ]);
         }
 
-        // 2. Validate category ID
-        if (!mongoose.isValidObjectId(categoryId)) {
-            return res.status(400).json([
-                { "error": "yes" },
-                { "success": "no" },
-                { "message": "Invalid category ID" }
-            ]);
+        const user = await User.findById(authorId);
+        if(!user)
+        { 
+            removeFile(req.file.filename)
+           return  res.status(404).jason([{'error' : 'yes'},{'success' : 'no'},{'message' : 'user not Found'}])
         }
-        if (!mongoose.isValidObjectId(authorId)) {
-            return res.status(400).json([
-                { "error": "yes" },
-                { "success": "no" },
-                { "message": "Invalid auther_id" }
-            ]);
-        }
-        // 3. Check category exists
-        const category = await Category.findById(categoryId);
-
-        if (!category) {
-            return res.status(404).json([
-                { "error": "yes" },
-                { "success": "no" },
-                { "message": "Category not found" }
-            ]);
-        }
-
-        // 4. Generate slug
         const slug = title
             .trim()
             .toLowerCase()
@@ -53,6 +35,7 @@ export const createPost = async (req, res) => {
         const existingPost = await Post.findOne({ slug });
 
         if (existingPost) {
+            removeFile(req.file.filename)
             return res.status(409).json([
                 { "error": "yes" },
                 { "success": "no" },
@@ -64,6 +47,7 @@ export const createPost = async (req, res) => {
         const postStatus = status || "draft";
 
         if (!["draft", "published"].includes(postStatus)) {
+            removeFile(req.file.filename)
             return res.status(400).json([
                 { "error": "yes" },
                 { "success": "no" },
@@ -79,7 +63,7 @@ export const createPost = async (req, res) => {
             slug,
             excerpt,
             content,
-            categoryId,
+            categoryname,
             authorId,
             status: postStatus,
             coverImage: req.file ? req.file.filename : "",
@@ -96,6 +80,7 @@ export const createPost = async (req, res) => {
 
     } catch (error) {
         console.log(error)
+        removeFile(req.file.filename)
         return res.status(500).json([
             { "error": "yes" },
             { "success": "no" },
@@ -107,7 +92,7 @@ export const createPost = async (req, res) => {
 export const getAllPosts = async (req, res) => {
     try {
         const result = await Post.find()
-            .populate("categoryId", "name slug")
+            .populate("categoryname")
             .populate("authorId", "name email profilePhoto")
 
         return res.status(200).json([
@@ -118,6 +103,7 @@ export const getAllPosts = async (req, res) => {
         ]);
 
     } catch (error) {
+
         return res.status(500).json([
             { "error": "yes" },
             { "success": "no" },
@@ -128,13 +114,11 @@ export const getAllPosts = async (req, res) => {
 
 export const getPostBySlug = async (req, res) => {
     try {
-        const { slug } = req.params;
+        const { id } = req.params;
 
-        const result = await Post.findOne({
-            slug: slug,
-        })
-            .populate("categoryId", "name slug")
-            .populate("authorId", "name email");
+        const result = await Post.findById(id)
+            .populate("categoryname")
+            .populate("authorId", "name email profilePhoto");
 
         if (!result) {
             return res.status(404).json([
@@ -152,6 +136,7 @@ export const getPostBySlug = async (req, res) => {
         ]);
 
     } catch (error) {
+        console.log(error)
         return res.status(500).json([
             { "error": "yes" },
             { "success": "no" },

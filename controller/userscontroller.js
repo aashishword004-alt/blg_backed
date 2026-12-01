@@ -5,6 +5,7 @@ import argon2 from "argon2";
 import crypto from 'crypto';
 import sendMail from '../services/mail.js';
 import { removeFile } from '../services/profilephoto.js';
+import Post from '../models/post.js';
 
 export const register = async (req, res) => {
 
@@ -85,10 +86,7 @@ export const login = async (req, res) => {
 
     } catch (error) {
         console.log(error)
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(500).json([{ "error": "yes" }, { "success": "no" }, { "message": error }]);
 
     }
 
@@ -166,7 +164,7 @@ export const forgot_password = async (req, res) => {
         }
         const user = await User.findOne({ email });
         if (!user) {
-            return res.status([{ 'error': 'yes' }, { 'success': 'no' }, { 'message': 'user not found' }]);
+            return res.status(404).json([{ 'error': 'yes' }, { 'success': 'no' }, { 'message': 'user not found' }]);
 
         }
 
@@ -210,7 +208,7 @@ export const uploadProfilePhoto = async (req, res) => {
                 { "message": "User not found" }
             ]);
         }
-        
+
         return res.status(200).json([
             { "error": "no" },
             { "success": "yes" },
@@ -340,6 +338,32 @@ export const deleteProfilePhoto = async (req, res) => {
         ]);
 
     } catch (error) {
+        return res.status(500).json([
+            { "error": "yes" },
+            { "success": "no" },
+            { "message": error.message }
+        ]);
+    }
+};
+
+export const myPost = async (req, res) => {
+    try {
+        const { id } = req.params
+
+        const result = await Post.find({authorId : id})
+            .populate("categoryname")
+            .populate("authorId", "name email profilePhoto")
+
+
+        return res.status(200).json([
+            { "error": "no" },
+            { "success": "yes" },
+            { "message": "My blogs fetched successfully" },
+            { "data": result }
+        ]);
+
+    } catch (error) {
+        console.log(error);
         return res.status(500).json([
             { "error": "yes" },
             { "success": "no" },
