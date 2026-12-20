@@ -1,8 +1,6 @@
-/apis
-/database
-/routes
+
 .env
-/models
+
 
 node_modules
 dist

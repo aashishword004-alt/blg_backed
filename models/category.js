@@ -1,0 +1,34 @@
+
+import mongoose from "mongoose";
+
+const categorySchema = new mongoose.Schema({
+
+    name: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    slug: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    description: {
+        type: String,
+        required: true
+    },
+
+    status: {
+        type: String,
+        default: "active"
+    }
+
+}, {
+    timestamps: true
+});
+
+const Category = mongoose.model("Category", categorySchema);
+
+export default Category;
