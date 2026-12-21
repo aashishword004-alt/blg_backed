@@ -1,8 +1,11 @@
+import dontenv from 'dotenv'
+dontenv.config()
 import mongoose  from "mongoose";
+
 const connectDB  = async () =>{
     try{
     
-        await mongoose.connect("mongodb://127.0.0.1:27017/blog");
+        await mongoose.connect(process.env.MONGO_URI);
         console.log("MongoDB Connect Successfully");
     
     }
